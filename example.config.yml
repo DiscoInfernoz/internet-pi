@@ -34,3 +34,20 @@ airgradient_sensors:
 
 # Starlink configuration. (Also requires `monitoring_enable`)
 starlink_enable: false
+
+# SMS Recovery Tracker - text-based accountability tool for recovery.
+# Users register by texting JOIN to your Twilio number.
+# Each day they receive a morning encouragement and an evening YES/NO check-in.
+# Text STATUS to see streak dashboard. Text HELP for all commands.
+#
+# Setup: point your Twilio number's messaging webhook to:
+#   http://<your-pi-public-ip>:<sms_recovery_port>/sms
+sms_recovery_enable: false
+sms_recovery_twilio_account_sid: "ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+sms_recovery_twilio_auth_token: "your-twilio-auth-token"
+sms_recovery_twilio_phone_number: "+15005550006"
+sms_recovery_timezone: "America/Chicago"
+sms_recovery_morning_hour: 8    # Hour to send daily encouragement (24h, local time)
+sms_recovery_checkin_hour: 21   # Hour to send evening check-in (24h, local time)
+sms_recovery_streak_goal: 90    # Target days for the progress bar
+sms_recovery_port: 8765

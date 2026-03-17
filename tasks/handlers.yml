@@ -26,3 +26,10 @@
     build: false
     restarted: true
   become: false
+
+- name: Restart sms-recovery-tracker
+  community.docker.docker_compose:
+    project_src: "{{ config_dir }}/sms-recovery-tracker/"
+    build: true
+    restarted: true
+  become: false

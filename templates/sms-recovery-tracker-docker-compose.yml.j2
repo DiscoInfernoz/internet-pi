@@ -1,0 +1,24 @@
+# {{ ansible_managed }}
+---
+version: "3"
+
+services:
+  sms-recovery-tracker:
+    container_name: sms-recovery-tracker
+    build: "{{ config_dir }}/sms-recovery-tracker/"
+    restart: unless-stopped
+    ports:
+      - "{{ sms_recovery_port }}:5000"
+    environment:
+      TWILIO_ACCOUNT_SID: "{{ sms_recovery_twilio_account_sid }}"
+      TWILIO_AUTH_TOKEN: "{{ sms_recovery_twilio_auth_token }}"
+      TWILIO_PHONE_NUMBER: "{{ sms_recovery_twilio_phone_number }}"
+      TIMEZONE: "{{ sms_recovery_timezone }}"
+      MORNING_HOUR: "{{ sms_recovery_morning_hour }}"
+      CHECKIN_HOUR: "{{ sms_recovery_checkin_hour }}"
+      STREAK_GOAL: "{{ sms_recovery_streak_goal }}"
+    volumes:
+      - sms_recovery_data:/app/data
+
+volumes:
+  sms_recovery_data:

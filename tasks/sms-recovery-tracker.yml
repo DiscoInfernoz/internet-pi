@@ -1,0 +1,24 @@
+---
+- name: Synchronize sms-recovery-tracker directory.
+  ansible.posix.synchronize:
+    src: sms-recovery-tracker
+    dest: "{{ config_dir }}/"
+    delete: false
+    recursive: true
+    perms: false
+  become: false
+  notify: Restart sms-recovery-tracker
+
+- name: Copy sms-recovery-tracker docker-compose template.
+  ansible.builtin.template:
+    src: templates/sms-recovery-tracker-docker-compose.yml.j2
+    dest: "{{ config_dir }}/sms-recovery-tracker/docker-compose.yml"
+    mode: '0640'
+  become: false
+  notify: Restart sms-recovery-tracker
+
+- name: Ensure sms-recovery-tracker is running.
+  community.docker.docker_compose:
+    project_src: "{{ config_dir }}/sms-recovery-tracker/"
+    build: true
+  become: false
