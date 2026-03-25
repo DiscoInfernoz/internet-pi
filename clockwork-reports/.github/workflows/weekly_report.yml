@@ -1,0 +1,50 @@
+name: Clockwork Moving — Weekly Report
+
+on:
+  # Runs every Friday at 4:00 PM Eastern (21:00 UTC)
+  schedule:
+    - cron: '0 21 * * 5'
+
+  # Also allows manual trigger from the GitHub Actions tab (great for testing)
+  workflow_dispatch:
+
+jobs:
+  send-report:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .   # Update to clockwork-reports/ if keeping in a subfolder
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Install Playwright browser
+        run: playwright install chromium --with-deps
+
+      - name: Run weekly report
+        run: python report.py
+        env:
+          SMARTMOVING_USERNAME:   ${{ secrets.SMARTMOVING_USERNAME }}
+          SMARTMOVING_PASSWORD:   ${{ secrets.SMARTMOVING_PASSWORD }}
+          GMAIL_SENDER:           ${{ secrets.GMAIL_SENDER }}
+          GMAIL_APP_PASSWORD:     ${{ secrets.GMAIL_APP_PASSWORD }}
+          REPORT_RECIPIENTS:      ${{ secrets.REPORT_RECIPIENTS }}
+          WEEKLY_REVENUE_TARGET:  ${{ secrets.WEEKLY_REVENUE_TARGET }}
+
+      - name: Upload debug screenshots on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-screenshots
+          path: debug_*.png
+          if-no-files-found: ignore

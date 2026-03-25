@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clockwork Moving — Weekly Report</title>
+  <style>
+    body { margin: 0; padding: 0; background: #f4f4f4; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; color: #1a1a1a; }
+    .wrapper { max-width: 640px; margin: 32px auto; background: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,.10); }
+    .header { background: #1a2e4a; padding: 32px 40px; }
+    .header h1 { margin: 0; color: #ffffff; font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+    .header p  { margin: 6px 0 0; color: #8faec8; font-size: 14px; }
+    .body { padding: 32px 40px; }
+    .section { margin-bottom: 32px; }
+    .section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #7a8a9a; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid #eaecef; }
+    .kpi-row { display: flex; gap: 16px; flex-wrap: wrap; }
+    .kpi { flex: 1; min-width: 130px; background: #f8f9fb; border-radius: 8px; padding: 18px 20px; }
+    .kpi .value { font-size: 28px; font-weight: 700; color: #1a2e4a; line-height: 1; }
+    .kpi .label { font-size: 12px; color: #7a8a9a; margin-top: 6px; }
+    .kpi.highlight .value { color: #1a7a4a; }
+    .kpi.warning  .value { color: #c85a00; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { text-align: left; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #7a8a9a; padding: 8px 12px; background: #f8f9fb; }
+    td { padding: 10px 12px; border-bottom: 1px solid #f0f0f0; }
+    tr:last-child td { border-bottom: none; }
+    .progress-bar-bg { background: #eaecef; border-radius: 99px; height: 10px; margin-top: 10px; overflow: hidden; }
+    .progress-bar-fill { height: 100%; border-radius: 99px; background: #1a7a4a; }
+    .progress-bar-fill.under { background: #c85a00; }
+    .error-note { font-size: 12px; color: #c85a00; background: #fff5f0; border-radius: 6px; padding: 8px 12px; margin-top: 8px; }
+    .missing-note { font-size: 12px; color: #7a8a9a; font-style: italic; }
+    .footer { background: #f8f9fb; padding: 20px 40px; font-size: 12px; color: #aaa; border-top: 1px solid #eaecef; }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- Header -->
+  <div class="header">
+    <h1>Clockwork Moving</h1>
+    <p>Weekly Report &middot; {{ week_range }}</p>
+  </div>
+
+  <div class="body">
+
+    <!-- ── Leads ──────────────────────────────────────────── -->
+    <div class="section">
+      <div class="section-title">Leads</div>
+
+      {% if leads.error %}
+        <div class="error-note">Could not parse leads report: {{ leads.error }}</div>
+      {% elif leads.total == "N/A" %}
+        <p class="missing-note">Leads report not available this week.</p>
+      {% else %}
+        <div class="kpi-row">
+          <div class="kpi">
+            <div class="value">{{ leads.total }}</div>
+            <div class="label">New Leads</div>
+          </div>
+        </div>
+
+        {% if leads.by_source %}
+          <br/>
+          <table>
+            <thead>
+              <tr><th>Lead Source</th><th style="text-align:right">Count</th></tr>
+            </thead>
+            <tbody>
+              {% for source, count in leads.by_source.items() %}
+              <tr>
+                <td>{{ source }}</td>
+                <td style="text-align:right; font-weight:600">{{ count }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% endif %}
+      {% endif %}
+    </div>
+
+    <!-- ── Close Rate ─────────────────────────────────────── -->
+    <div class="section">
+      <div class="section-title">Close Rate</div>
+
+      {% if close_rate.error %}
+        <div class="error-note">Could not parse close rate report: {{ close_rate.error }}</div>
+      {% elif close_rate.quotes_sent == "N/A" %}
+        <p class="missing-note">Close rate report not available this week.</p>
+      {% else %}
+        <div class="kpi-row">
+          <div class="kpi {% if close_rate.close_pct >= 50 %}highlight{% elif close_rate.close_pct < 30 %}warning{% endif %}">
+            <div class="value">{{ close_rate.close_pct }}%</div>
+            <div class="label">Close Rate</div>
+          </div>
+          <div class="kpi">
+            <div class="value">{{ close_rate.quotes_sent }}</div>
+            <div class="label">Quotes Sent</div>
+          </div>
+          <div class="kpi">
+            <div class="value">{{ close_rate.jobs_booked }}</div>
+            <div class="label">Jobs Booked</div>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- ── Revenue ────────────────────────────────────────── -->
+    <div class="section">
+      <div class="section-title">Revenue</div>
+
+      {% if revenue.error %}
+        <div class="error-note">Could not parse revenue report: {{ revenue.error }}</div>
+      {% elif revenue.total == "N/A" %}
+        <p class="missing-note">Revenue report not available this week.</p>
+      {% else %}
+        <div class="kpi-row">
+          <div class="kpi {% if revenue.on_track %}highlight{% else %}warning{% endif %}">
+            <div class="value">{{ revenue.formatted }}</div>
+            <div class="label">Total Revenue</div>
+          </div>
+          <div class="kpi">
+            <div class="value">{{ revenue.avg_job }}</div>
+            <div class="label">Avg Job Value</div>
+          </div>
+        </div>
+
+        <div style="margin-top:16px; font-size:13px; color:#555;">
+          Weekly Target: <strong>${{ "{:,.0f}".format(revenue.target) }}</strong>
+          &nbsp;&middot;&nbsp; {{ revenue.target_pct }}% achieved
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill {% if not revenue.on_track %}under{% endif %}"
+               style="width: {{ [revenue.target_pct, 100] | min }}%"></div>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- ── Jobs Scheduled ─────────────────────────────────── -->
+    <div class="section">
+      <div class="section-title">Jobs Scheduled</div>
+
+      {% if jobs.error %}
+        <div class="error-note">Could not parse jobs report: {{ jobs.error }}</div>
+      {% elif jobs.total == "N/A" %}
+        <p class="missing-note">Jobs report not available this week.</p>
+      {% else %}
+        <div class="kpi-row">
+          <div class="kpi">
+            <div class="value">{{ jobs.total }}</div>
+            <div class="label">Jobs on the Books</div>
+          </div>
+        </div>
+
+        {% if jobs.by_type %}
+          <br/>
+          <table>
+            <thead>
+              <tr><th>Job Type</th><th style="text-align:right">Count</th></tr>
+            </thead>
+            <tbody>
+              {% for type, count in jobs.by_type.items() %}
+              <tr>
+                <td>{{ type }}</td>
+                <td style="text-align:right; font-weight:600">{{ count }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% endif %}
+      {% endif %}
+    </div>
+
+    <!-- ── Missing Reports Warning ────────────────────────── -->
+    {% if missing_reports %}
+    <div class="section">
+      <div class="error-note">
+        ⚠️ The following reports could not be downloaded this week:
+        <strong>{{ missing_reports | join(", ") }}</strong>.
+        Check the Actions log for details.
+      </div>
+    </div>
+    {% endif %}
+
+  </div><!-- /body -->
+
+  <!-- Footer -->
+  <div class="footer">
+    Auto-generated every Friday &middot; Clockwork Moving Reporting &middot; {{ generated_at }}
+  </div>
+
+</div>
+</body>
+</html>

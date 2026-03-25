@@ -1,0 +1,7 @@
+.env
+downloads/
+__pycache__/
+*.py[cod]
+.playwright/
+debug_*.png
+report_preview.html
